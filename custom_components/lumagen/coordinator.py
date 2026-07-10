@@ -177,7 +177,7 @@ class LumagenDataUpdateCoordinator(DataUpdateCoordinator[LumagenCoordinatorData]
 
         input_labels = self._current_input_labels()
 
-        if input_labels is None or was_unavailable:
+        if was_unavailable:
             try:
                 input_labels = await self._async_query_input_labels()
             except LUMAGEN_TIMEOUT_ERRORS as err:
@@ -202,9 +202,6 @@ class LumagenDataUpdateCoordinator(DataUpdateCoordinator[LumagenCoordinatorData]
                         "Invalid Lumagen input label response during recovery",
                         err,
                     )
-
-        if input_labels is None:
-            self._schedule_input_labels_load()
 
         sw_version = await self._async_refresh_firmware_version()
 
@@ -263,7 +260,7 @@ class LumagenDataUpdateCoordinator(DataUpdateCoordinator[LumagenCoordinatorData]
             )
 
             if self._current_input_labels() is None:
-                self._schedule_input_labels_load()
+                self.schedule_input_labels_load()
 
             return
 
@@ -308,7 +305,7 @@ class LumagenDataUpdateCoordinator(DataUpdateCoordinator[LumagenCoordinatorData]
                     self._schedule_horizontal_status_refresh()
 
                 if self._current_input_labels() is None:
-                    self._schedule_input_labels_load()
+                    self.schedule_input_labels_load()
 
             return
 
@@ -511,7 +508,7 @@ class LumagenDataUpdateCoordinator(DataUpdateCoordinator[LumagenCoordinatorData]
         message: str,
         err: BaseException | None = None,
     ) -> LumagenCoordinatorData:
-        """Return unavailable data or raise UpdateFailed for initial failures."""
+        """Return unavailable data while keeping automatic recovery active."""
         self._connected = False
         self._firmware_refresh_pending = True
 
@@ -527,10 +524,12 @@ class LumagenDataUpdateCoordinator(DataUpdateCoordinator[LumagenCoordinatorData]
                 sw_version=self.data.sw_version,
             )
 
-        if err is None:
-            raise UpdateFailed(message)
-
-        raise UpdateFailed(message) from err
+        _LOGGER.debug(message)
+        return LumagenCoordinatorData(
+            power_on=False,
+            available=False,
+            sw_version=self.config_entry.data.get(CONF_SW_VERSION),
+        )
 
     async def async_send_remote_command(self, method_name: str) -> None:
         """Send a simple remote command to the Lumagen."""
@@ -810,7 +809,7 @@ class LumagenDataUpdateCoordinator(DataUpdateCoordinator[LumagenCoordinatorData]
             "lumagen_refresh_horizontal_status",
         )
 
-    def _schedule_input_labels_load(self) -> None:
+    def schedule_input_labels_load(self) -> None:
         """Schedule a background load of input labels."""
         if self._input_labels_task is not None and not self._input_labels_task.done():
             return

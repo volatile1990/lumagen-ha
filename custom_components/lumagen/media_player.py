@@ -15,7 +15,7 @@ from .const import DOMAIN
 from .coordinator import LumagenDataUpdateCoordinator
 from .entity import LumagenEntity
 
-SOURCE_MAP = {f"Input {input_number}": input_number for input_number in range(1, 19)}
+INPUT_NUMBERS = tuple(range(1, 11))
 
 
 async def async_setup_entry(
@@ -41,7 +41,6 @@ class LumagenMediaPlayer(
         | MediaPlayerEntityFeature.TURN_OFF
         | MediaPlayerEntityFeature.SELECT_SOURCE
     )
-    _attr_source_list = list(SOURCE_MAP)
 
     def __init__(self, coordinator: LumagenDataUpdateCoordinator) -> None:
         """Initialize the Lumagen media player."""
@@ -65,7 +64,7 @@ class LumagenMediaPlayer(
 
         return [
             self._source_name(input_number, labels.get(input_number))
-            for input_number in range(1, 11)
+            for input_number in INPUT_NUMBERS
         ]
 
     @property
@@ -96,7 +95,7 @@ class LumagenMediaPlayer(
         """Return input number for a source name."""
         labels = self.coordinator.data.input_labels or {}
 
-        for input_number in range(1, 19):
+        for input_number in INPUT_NUMBERS:
             if source == self._source_name(input_number, labels.get(input_number)):
                 return input_number
 

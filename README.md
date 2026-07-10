@@ -157,14 +157,7 @@ Supported features:
 - Turn off / standby
 - Select source
 
-The source list is built from Lumagen input labels. The integration queries labels for inputs 1 through 8 because the Lumagen label command uses label indexes 0 through 7.
-
-Inputs 9 through 10 are still selectable, but they use generic names:
-
-```text
-Input 9
-Input 10
-```
+The source list is built from Lumagen input labels for inputs 1 through 10. Labels configured directly on the Lumagen for inputs 9 and 10 are read and displayed, but the integration's label-setting actions only support inputs 1 through 8.
 
 ### Remote
 
@@ -443,13 +436,15 @@ At runtime, the integration listens for unsolicited Lumagen status events and up
 
 When a full input/status event is received, the integration also refreshes horizontal input/output information in the background.
 
+If the Lumagen loses power, the next recovery poll marks all Lumagen entities unavailable. The integration remains loaded and retries the connection every 30 seconds. When the Lumagen has power again, the entities restore themselves automatically without reloading the integration or restarting Home Assistant. This also applies when Home Assistant starts while the Lumagen is powered off.
+
 ## Notes about input labels
 
-Lumagen's input label command supports inputs 1 through 8 using label indexes 0 through 7.
+Lumagen's input label write command supports inputs 1 through 8 using label indexes 0 through 7.
 
-Because of that, this integration only reads and writes custom labels for inputs 1 through 8.
+The integration reads manually configured labels for inputs 1 through 10, but only writes labels for inputs 1 through 8.
 
-Inputs 9 through 18 remain selectable from the media player source list, but they use generic names.
+All 10 Lumagen inputs remain selectable from the media player source list.
 
 ## Troubleshooting
 

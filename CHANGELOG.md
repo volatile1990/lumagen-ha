@@ -1,3 +1,25 @@
+## v0.1.4 - Faster startup and pylumagen update
+
+> **Important:** This version requires Lumagen firmware **030326 or later**.
+>
+> This version does **not** use Lumagen command delimiters. Configure the Lumagen Radiance Pro with:
+>
+> ```text
+> MENU -> Other -> I/O Setup -> RS-232 Setup -> Echo -> On
+> MENU -> Other -> I/O Setup -> RS-232 Setup -> Delimiters -> Off
+> MENU -> Other -> I/O Setup -> RS-232 Setup -> Report mode changes -> Fullv5
+> ```
+
+### Changed
+
+- Updated the required `pylumagen` package to `0.1.8`.
+- Load input labels in the background after the initial device state is available.
+- Documented the 10-input limit and the different read/write ranges for input labels.
+
+### Fixed
+
+- Keep Lumagen entities loaded but unavailable when the device has no power, including during Home Assistant startup, so the 30-second recovery poll can restore them automatically when power returns.
+
 ## v0.1.3 - Serial recovery improvements
 
 > **Important:** This version requires Lumagen firmware **030326 or later**.

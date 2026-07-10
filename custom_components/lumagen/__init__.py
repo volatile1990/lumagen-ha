@@ -12,7 +12,6 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN, PLATFORMS
 from .coordinator import (
-    LumagenCoordinatorData,
     LumagenDataUpdateCoordinator,
     LumagenOsdMessage,
     create_lumagen_device,
@@ -241,21 +240,14 @@ async def async_setup_entry(
     hass.data[DOMAIN][entry.entry_id] = coordinator
 
     try:
-        coordinator.async_set_updated_data(
-            LumagenCoordinatorData(
-                power_on=False,
-                input_number=None,
-                input_memory=None,
-                input_labels=None,
-                status=None,
-            )
-        )
-
         await coordinator.async_config_entry_first_refresh()
 
         _register_services(hass)
 
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+        if coordinator.data.available:
+            coordinator.schedule_input_labels_load()
 
     except Exception:
         hass.data[DOMAIN].pop(entry.entry_id, None)
