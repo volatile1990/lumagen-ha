@@ -64,6 +64,7 @@ REMOTE_COMMANDS = {
     "menu": "menu",
     "nls": "toggle_nls",
     "ok": "ok",
+    "previous_input": "previous_input",
     "right": "right",
     "show_aspect": "show_aspect",
     "source_aspect_16x9": "set_aspect_16_9",
@@ -76,4 +77,12 @@ REMOTE_COMMANDS = {
     "source_aspect_4x3": "set_aspect_4_3",
     "source_aspect_lbox": "set_aspect_lbox",
     "up": "up",
+}
+
+# Keys of the remote control that pylumagen has no method for, with the
+# characters that stand for them on the serial interface.
+REMOTE_KEYS = {
+    **{str(digit): str(digit) for digit in range(10)},
+    "input": "i",
+    "plus_10": "+",
 }

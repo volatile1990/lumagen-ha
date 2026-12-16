@@ -95,18 +95,26 @@ class LumagenOsdMessage:  # pylint: disable=too-many-instance-attributes
     center_line2: bool = False
 
 
+class LumagenRemoteDevice(LumagenDevice):
+    """Lumagen device that also takes single keys of the remote control."""
+
+    async def send_key(self, key: str) -> None:
+        """Send the character of a key as it is."""
+        await self._protocol.send(key)
+
+
 # pylint: disable=too-many-instance-attributes
 class LumagenDataUpdateCoordinator(DataUpdateCoordinator[LumagenCoordinatorData]):
     """Coordinator for Lumagen state."""
 
     config_entry: ConfigEntry
-    device: LumagenDevice
+    device: LumagenRemoteDevice
 
     def __init__(
         self,
         hass: HomeAssistant,
         config_entry: ConfigEntry,
-        device: LumagenDevice,
+        device: LumagenRemoteDevice,
     ) -> None:
         """Initialize the coordinator."""
         self.device = device
@@ -537,6 +545,13 @@ class LumagenDataUpdateCoordinator(DataUpdateCoordinator[LumagenCoordinatorData]
         await self._async_run_device_command(
             f"sending Lumagen remote command {method_name}",
             method,
+        )
+
+    async def async_send_remote_key(self, key: str) -> None:
+        """Send the character of a remote control key to the Lumagen."""
+        await self._async_run_device_command(
+            f"sending Lumagen remote key {key}",
+            lambda: self.device.send_key(key),
         )
 
     async def async_show_aspect(self) -> None:
@@ -984,7 +999,7 @@ class LumagenDataUpdateCoordinator(DataUpdateCoordinator[LumagenCoordinatorData]
         )
 
 
-def create_lumagen_device(config_entry: ConfigEntry) -> LumagenDevice:
+def create_lumagen_device(config_entry: ConfigEntry) -> LumagenRemoteDevice:
     """Create a Lumagen device from a config entry."""
     data = config_entry.data
     connection_type = data[CONF_CONNECTION_TYPE]
@@ -1004,7 +1019,7 @@ def create_lumagen_device(config_entry: ConfigEntry) -> LumagenDevice:
     else:
         raise ValueError(f"Unsupported Lumagen connection type: {connection_type}")
 
-    return LumagenDevice(LumagenProtocol(transport))
+    return LumagenRemoteDevice(LumagenProtocol(transport))
 
 
 def _power_on(power_status: LumagenPowerStatus | None, default: bool) -> bool:

@@ -166,6 +166,7 @@ The remote entity supports Home Assistant's remote.send_command action.
 Supported command names include:
 
 ```text
+0 to 9
 alt
 auto_aspect_disable
 auto_aspect_enable
@@ -173,6 +174,7 @@ clear
 down
 exit
 help
+input
 left
 mema
 memb
@@ -181,6 +183,8 @@ memd
 menu
 nls
 ok
+plus_10
+previous_input
 right
 show_aspect
 source_aspect_16x9

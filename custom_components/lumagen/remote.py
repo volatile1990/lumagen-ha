@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import LumagenConfigEntry
-from .const import DOMAIN, REMOTE_COMMANDS
+from .const import DOMAIN, REMOTE_COMMANDS, REMOTE_KEYS
 from .coordinator import LumagenDataUpdateCoordinator
 from .entity import LumagenEntity
 
@@ -58,6 +58,10 @@ class LumagenRemote(LumagenEntity, RemoteEntity):  # pylint: disable=abstract-me
     ) -> None:
         """Send commands to the Lumagen."""
         for item in command:
+            if (key := REMOTE_KEYS.get(item)) is not None:
+                await self.coordinator.async_send_remote_key(key)
+                continue
+
             method_name = REMOTE_COMMANDS.get(item)
 
             if method_name is None:

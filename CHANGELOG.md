@@ -1,3 +1,9 @@
+## v0.1.5 - All keys of the remote control
+
+### Added
+
+- The remote entity also takes the keys `0` to `9`, `plus_10`, `input` and `previous_input`.
+
 ## v0.1.4 - Faster startup and pylumagen update
 
 > **Important:** This version requires Lumagen firmware **030326 or later**.
