@@ -31,6 +31,8 @@ This integration communicates with a Lumagen Radiance Pro over either a direct s
   - HDMI Input Restart
   - HDMI Output Restart
   - Refresh Info
+- Select entity:
+  - Subtitle Shift
 - Sensors:
   - Current input/source
   - Input/output format, rate, and mode
@@ -84,6 +86,7 @@ custom_components/
     |-- manifest.json
     |-- media_player.py
     |-- remote.py
+    |-- select.py
     |-- sensor.py
     |-- services.yaml
     |-- strings.json
@@ -221,6 +224,10 @@ The integration creates buttons for common commands:
 - Refresh Info
 
 Refresh Info reloads runtime information from the Lumagen without relying on a power cycle or input change.
+
+### Subtitle Shift
+
+The select entity moves the image up by `3%` or `6%`, so that subtitles in the lower black bar show, or turns that `Off`. It needs Lumagen firmware 092025 or later.
 
 ### Sensors
 

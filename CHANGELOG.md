@@ -1,3 +1,9 @@
+## v0.1.6 - Subtitle shift
+
+### Added
+
+- A select entity sets the subtitle shift to `Off`, `3%` or `6%` and shows what the Lumagen reports.
+
 ## v0.1.5 - All keys of the remote control
 
 ### Added

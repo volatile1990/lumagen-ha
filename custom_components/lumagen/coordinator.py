@@ -51,6 +51,7 @@ from .const import (
     DEFAULT_PORT,
     DEFAULT_TIMEOUT,
     DOMAIN,
+    SUBTITLE_SHIFTS,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -101,6 +102,10 @@ class LumagenRemoteDevice(LumagenDevice):
     async def send_key(self, key: str) -> None:
         """Send the character of a key as it is."""
         await self._protocol.send(key)
+
+    async def set_subtitle_shift(self, code: str) -> None:
+        """Set the subtitle shift: 0 is off, 1 is 3%, 2 is 6%."""
+        await self._protocol.send(f"ZY553{code}\r")
 
 
 # pylint: disable=too-many-instance-attributes
@@ -803,6 +808,15 @@ class LumagenDataUpdateCoordinator(DataUpdateCoordinator[LumagenCoordinatorData]
             "toggling Lumagen NLS",
             self.device.toggle_nls,
         )
+
+    async def async_set_subtitle_shift(self, option: str) -> None:
+        """Set the subtitle shift and read back what the Lumagen made of it."""
+        code = SUBTITLE_SHIFTS[option]
+        await self._async_run_device_command(
+            "setting Lumagen subtitle shift",
+            lambda: self.device.set_subtitle_shift(code),
+        )
+        await self.async_refresh_info()
 
     def _should_ignore_power_off(self) -> bool:
         """Return true if a power-off report is probably stale."""

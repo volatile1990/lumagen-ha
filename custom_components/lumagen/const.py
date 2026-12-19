@@ -28,6 +28,7 @@ PLATFORMS = [
     Platform.BUTTON,
     Platform.MEDIA_PLAYER,
     Platform.REMOTE,
+    Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,
 ]
@@ -85,4 +86,12 @@ REMOTE_KEYS = {
     **{str(digit): str(digit) for digit in range(10)},
     "input": "i",
     "plus_10": "+",
+}
+
+# How far the image can move up for subtitles in the lower black bar, with the
+# digit that stands for it in the command ZY553 (firmware 092025 and later).
+SUBTITLE_SHIFTS = {
+    "Off": "0",
+    "3%": "1",
+    "6%": "2",
 }
