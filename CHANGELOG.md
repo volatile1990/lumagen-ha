@@ -1,3 +1,9 @@
+## v0.1.7 - One missed answer no longer reports the Lumagen as gone
+
+### Fixed
+
+- A status poll that gets no answer is asked once more on a new connection after 3 seconds. Before, a single missed answer, for example while the Lumagen locked onto a new signal, reported every entity as unavailable until the next poll 30 seconds later.
+
 ## v0.1.6 - Subtitle shift
 
 ### Added

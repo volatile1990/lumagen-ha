@@ -60,6 +60,7 @@ POWER_OFF_IGNORE_AFTER_POWER_ON_SECONDS = 5.0
 OUTPUT_REFRESH_DELAY_SECONDS = 3.0
 OUTPUT_REFRESH_RETRY_DELAY_SECONDS = 30.0
 RECOVERY_POLL_INTERVAL = timedelta(seconds=30)
+POLL_RETRY_DELAY_SECONDS = 3.0
 LUMAGEN_TIMEOUT_ERRORS = (TimeoutError, asyncio.TimeoutError)
 
 StatusValue = str | int | float | bool | None
@@ -149,14 +150,23 @@ class LumagenDataUpdateCoordinator(DataUpdateCoordinator[LumagenCoordinatorData]
         was_unavailable = self.data is not None and not self.data.available
 
         try:
-            async with self._lumagen_lock:
-                await self._async_ensure_connected()
+            try:
+                power_status, input_info, full_status = await self._async_query_state()
+            except (*LUMAGEN_TIMEOUT_ERRORS, OSError, RuntimeError) as err:
+                if self.data is None or was_unavailable:
+                    raise
 
-                power_status = await self.device.query_power()
-                power_on = _power_on(power_status, default=False)
-                input_info = await self.device.query_input()
-                full_status = await self.device.query_full_status()
+                # The Lumagen can stay silent for some seconds while it locks onto
+                # a new signal. One missed answer must not report a running device
+                # as gone until the next poll, so ask once more on a new connection.
+                _LOGGER.debug("Lumagen did not answer; asking once more: %s", err)
+                await self._async_reset_connection()
+                async with self._lumagen_lock:
+                    await self._async_ensure_connected()
+                await asyncio.sleep(POLL_RETRY_DELAY_SECONDS)
+                power_status, input_info, full_status = await self._async_query_state()
 
+            power_on = _power_on(power_status, default=False)
             status = self._parse_full_status(full_status)
 
         except LUMAGEN_TIMEOUT_ERRORS as err:
@@ -233,6 +243,17 @@ class LumagenDataUpdateCoordinator(DataUpdateCoordinator[LumagenCoordinatorData]
             status=status,
             sw_version=sw_version,
         )
+
+    async def _async_query_state(self):
+        """Ask the Lumagen for power, input and full status."""
+        async with self._lumagen_lock:
+            await self._async_ensure_connected()
+
+            power_status = await self.device.query_power()
+            input_info = await self.device.query_input()
+            full_status = await self.device.query_full_status()
+
+        return power_status, input_info, full_status
 
     async def async_handle_event(self, event: str) -> None:
         """Handle an unsolicited Lumagen event."""
